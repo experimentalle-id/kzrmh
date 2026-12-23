@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kas Rumah JA &amp; CA</title>
+<title>Family Finance</title>
 <meta name="color-scheme" content="dark">
 <style>
 :root{--bg:#0e1815;--card:#16241f;--ink:#e8f2ee;--mute:#8da39b;--line:#25382f;--accent:#2dd4bf;--on:#06201b;--in:#4ade80;--out:#fb923c;--warn:#fca5a5;--warnbg:#3b1b1b;--okbg:#173625;--track:#1f332b;color-scheme:dark}
@@ -101,7 +101,7 @@ body.hasdock .app{padding-bottom:230px}body.hasdock .toast{bottom:190px}
 </head>
 <body>
 <div class="app">
-  <div class="top"><h1>🏠 Kas Rumah JA &amp; CA</h1>
+  <div class="top"><h1>🏠 Family Finance</h1>
     <div class="month"><button id="prev" aria-label="Bulan sebelumnya">‹</button><button id="ml" aria-label="Pilih bulan dan tahun"></button><button id="next" aria-label="Bulan berikutnya">›</button></div>
     <div class="sv"><span id="sd"></span><button class="ghost" id="un" title="Ctrl+Z">↶ Urungkan</button><button class="ghost" id="op">📂 Buka file</button><button class="save" id="sv">💾 Simpan</button><button class="ghost" id="bk">Cadangan data</button></div></div>
   <div id="bar" style="margin-top:14px"></div>
@@ -142,7 +142,7 @@ function save(label){const n=JSON.stringify(S);if(n===cur){nextView=null;return}
   if(nextView){const v=nextView;toast("Disimpan di tagihan "+mlab(v),[{l:"Lihat",fn:()=>{M=v;tab="cards";render()}},{l:"Urungkan",fn:undo}])}else toast(label||"Perubahan",[{l:"Urungkan",fn:undo}]);
   nextView=null;upd()}
 function undo(){const h=hist.pop();if(!h)return;S=JSON.parse(h.s);cur=h.s;dirty=true;toast("Dibatalkan: "+h.l);render();upd()}
-const FT=[{description:"Data Kas Rumah",accept:{"application/json":[".json"]}}];
+const FT=[{description:"Data Family Finance",accept:{"application/json":[".json"]}}];
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("kas",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const hset=async h=>{try{(await idb()).transaction("h","readwrite").objectStore("h").put(h,"file")}catch(e){}};
 const hget=async()=>{try{const d=await idb();return await new Promise(r=>{const q=d.transaction("h").objectStore("h").get("file");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}};
@@ -155,7 +155,7 @@ async function persist(){
   cache(JSON.stringify(S));
   try{
     if(!window.showSaveFilePicker){dirty=false;info="Tersimpan di browser saja. Browser ini tidak bisa simpan ke file, pakai Chrome atau Edge.";upd();return}
-    if(!fh){fh=await showSaveFilePicker({suggestedName:"kas-rumah.json",types:FT});await hset(fh)}
+    if(!fh){fh=await showSaveFilePicker({suggestedName:"family-finance.json",types:FT});await hset(fh)}
     else if(!await perm(fh))throw new Error("izin");
     const w=await fh.createWritable();await w.write(JSON.stringify(S));await w.close();
     dirty=false;synced=true;info="Tersimpan "+hm(new Date())+" ke "+fh.name;
