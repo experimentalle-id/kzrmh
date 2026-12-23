@@ -79,7 +79,7 @@ dialog textarea{height:150px;font:12px monospace}
 .btns button.p{background:var(--accent);color:var(--on)}
 .btns button.d{color:var(--warn)}
 .err{color:var(--warn);font-weight:600;margin-top:10px;font-size:.88rem}
-.scr{max-height:clamp(170px,36vh,340px);overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:#3a5247 transparent}
+.scr{max-height:414px;overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:#3a5247 transparent}
 .scr.sm{max-height:clamp(110px,20vh,190px)}
 .scr::-webkit-scrollbar{width:8px}.scr::-webkit-scrollbar-thumb{background:#3a5247;border-radius:8px}.scr::-webkit-scrollbar-track{background:transparent}
 .hint{font-size:.8rem;color:var(--mute);margin-top:8px}
@@ -123,7 +123,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth
 const fd=d=>d?d.slice(8)+"/"+d.slice(5,7):"",fdy=d=>d.split("-").reverse().join("/");
 const MON=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],MS=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const mlab=k=>MON[+k.slice(5)-1]+" "+k.slice(0,4);
-const curM=todayISO().slice(0,7);let M=curM,tab="sum",S,q="";
+const curM=todayISO().slice(0,7);let M=curM,tab="sum",S,q="",txSort="desc";
 
 const empty=()=>({v:3,cards:[],items:[],tx:[],pay:[],rimb:[],alloc:{}});
 function norm(d){if(!d||!d.cards||!d.items||!d.tx)throw 0;d.v=3;d.pay=d.pay||[];d.rimb=d.rimb||[];d.alloc=d.alloc||{};
@@ -268,6 +268,7 @@ function vPlan(c){
 }
 function txRow(x){return`<div class="rw ${x.pd?"done":""}"><input type="checkbox" class="ck" data-ck="tx:${x.id}" ${x.pd?"checked":""} aria-label="Sudah dibayar ke bank" title="Tandai sudah dibayar ke bank"><button class="row" data-e="tx:${x.id}"><span class="nm"><span>${esc(x.desc)}</span>${tags(x)}<span class="d">${fd(x.date)}${x.pd?" · dibayar "+fd(x.pd):""}</span></span><b>${rp(x.a)}</b></button></div>`+
   (x.reimb?`<div class="rbl">${x.rs==="ok"?"✓ Sudah diganti "+esc(x.reimb)+" ("+fd(x.rd)+")":x.rs==="diff"?"⚠ Uang masuk dari "+esc(x.reimb)+" belum cocok, cek di kotak Penggantian":"Menunggu uang masuk dari "+esc(x.reimb)}</div>`:"")}
+const sortD=a=>{const d=txSort==="desc"?-1:1;return a.map((x,i)=>[x,i]).sort((p,q)=>(p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1])*d).map(p=>p[0])};
 function vCards(c){
   const pe=Object.entries(c.rb).filter(([p,v])=>v.tal||v.in),recs=[...S.rimb].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15);
   return`<div class="grid">`+c.cs.map(k=>{const L2=k.c.limit,p=L2?Math.round(k.lim.used/L2*100):0,st=k.gross<=0&&!k.P?"":k.due>0?`<b class="out">Kurang ${rp(k.due)}</b>`:k.due===0?'<b class="in">Lunas ✓</b>':`<b class="neg">Lebih bayar ${rp(-k.due)}</b>`;
@@ -276,8 +277,8 @@ function vCards(c){
     ${L2?`<div class="lim"><i class="${p>=100?"full":p>=80?"hi":""}" style="width:${Math.min(100,p)}%"></i></div><div class="hint" style="margin:0 0 8px">Limit ${rp(L2)} · terpakai ${rp(k.lim.used)} (${p}%) · <b>tersedia ${rp(L2-k.lim.used)}</b>${k.lim.fut?`<br>Termasuk ${rp(k.lim.fut)} cicilan dan tagihan bulan-bulan ke depan.`:""}</div>`:""}
     ${L("Tagihan bulan ini",rp(k.gross))}${L("Dibayar ke bank",rp(k.P))}${st?`<div class="ln"><span>Status</span>${st}</div>`:""}${k.gross!==k.net?L("Beban sendiri (setelah diganti)",rp(k.net),"t"):""}
     ${k.P||k.marked?`<div class="hint">${k.P===k.marked?"✓ Cocok: pembayaran sama dengan transaksi yang dicentang.":`Selisih ${rp(Math.abs(k.P-k.marked))}: pembayaran ${rp(k.P)} vs transaksi dicentang ${rp(k.marked)}.`}</div>`:""}
-    <div class="sub">Transaksi</div><div class="scr">${k.t.map(txRow).join("")||'<span class="mute">Belum ada transaksi di tagihan ini.</span>'}</div>
-    <div class="sub">Pembayaran ke bank</div><div class="scr sm">${k.pays.map(y=>`<button class="row" data-e="pay:${y.id}"><span class="nm">💳 ${fd(y.date)}<span class="d">${esc(y.note||"Pembayaran")}</span></span><b>${rp(y.amt)}</b></button>`).join("")||'<span class="mute">Belum ada pembayaran.</span>'}</div></div>`}).join("")+
+    <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Transaksi<button class="ghost" data-e="sort:x" title="Ubah urutan tanggal" style="padding:2px 8px;font-size:.78rem">${txSort==="desc"?"↓ Terbaru dulu":"↑ Terlama dulu"}</button></div><div class="scr">${sortD(k.t).map(txRow).join("")||'<span class="mute">Belum ada transaksi di tagihan ini.</span>'}</div>
+    <div class="sub">Pembayaran ke bank</div><div class="scr sm">${sortD(k.pays).map(y=>`<button class="row" data-e="pay:${y.id}"><span class="nm">💳 ${fd(y.date)}<span class="d">${esc(y.note||"Pembayaran")}</span></span><b>${rp(y.amt)}</b></button>`).join("")||'<span class="mute">Belum ada pembayaran.</span>'}</div></div>`}).join("")+
     `<div class="card"><h3>Penggantian dari pihak lain</h3>${pe.map(([p,v])=>L(`${esc(p)} <span class="mute">(ditalangi ${rp(v.tal)}, masuk ${rp(v.in)})</span>`,rp(v.tal-v.in),v.tal-v.in>0?"out":"in")).join("")||'<span class="mute">Belum ada transaksi yang akan diganti.</span>'}
     <div class="sub">Uang masuk</div><div class="scr sm">${recs.map(r=>{const t=recTot(r),ok=t===r.amt;return`<button class="row" data-e="rimb:${r.id}"><span class="nm">💰 ${esc(r.from)}<span class="d">${fd(r.date)} · ${r.c.length?"dihitung ke tagihan "+recMonths(r):"belum dicocokkan"} · ${ok?"✓ cocok":"⚠ selisih "+rp(Math.abs(r.amt-t))}${r.note?" · "+esc(r.note):""}</span></span><b>${rp(r.amt)}</b></button>`}).join("")||'<span class="mute">Belum ada uang masuk.</span>'}</div>
     <button class="add" data-e="newrimb:">+ Catat uang masuk</button></div>
@@ -494,6 +495,7 @@ $("main").onclick=e=>{const b=e.target.closest("[data-e]");if(!b)return;const[k,
   else if(k==="newrimb")rimbForm();else if(k==="rimb")rimbForm(S.rimb.find(r=>r.id===id));
   else if(k==="gotx"){const t=S.tx.find(z=>z.id===id);M=bmOf(t.date,card(t.card));tab="cards";render()}
   else if(k==="goit"){const x=S.items.find(z=>z.id===id);M=x.base;tab="plan";render()}
+  else if(k==="sort"){txSort=txSort==="desc"?"asc":"desc";render()}
   else if(k==="newcard")cardForm();else if(k==="card")cardForm(card(id))};
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;render();if(tab==="find")$("q").focus()}};
 $("prev").onclick=()=>{M=mk(mi(M)-1);render()};$("next").onclick=()=>{M=mk(mi(M)+1);render()};$("ml").onclick=monthPicker;
